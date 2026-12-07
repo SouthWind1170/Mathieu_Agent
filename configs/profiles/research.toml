@@ -1,0 +1,9 @@
+# profile：资料调研。
+# 只读为主：不给 write_file / run_command，降低误伤风险。
+
+[agent]
+name = "research"
+max_steps = 30
+
+[tools]
+enabled = ["read_file", "list_dir", "http_fetch", "web_search"]

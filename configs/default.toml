@@ -1,0 +1,37 @@
+# 默认配置。profile 在此之上覆盖差异项。
+# 设计目标：同一份代码，靠换配置变成"写代码助手"或"资料调研助手"。
+
+[agent]
+name = "default"
+max_steps = 20
+max_tokens = 200_000
+
+[model]
+provider = "openai_compat"
+base_url = "https://api.deepseek.com/v1"
+model = "deepseek-chat"
+api_key = "${DEEPSEEK_API_KEY}"   # 环境变量注入，绝不落盘
+temperature = 0.0                 # 固定温度，评测结果才可比
+
+# TODO(W3): 金额预算需要价格表
+# [model.pricing]
+# input = 0.0      # 每百万 token
+# output = 0.0
+# cached_input = 0.0
+
+[tools]
+enabled = ["read_file", "list_dir", "write_file", "run_command"]
+
+[tools.run_command]
+risk = "exec"         # 工具声明的风险下限，配置只能上调、不能下调
+approval = "ask"
+
+[sandbox]
+workspace = "${CWD}"
+allow_outside = false
+
+# TODO(W4): artifact 与 trace 的落盘位置需与沙箱规则一起定
+# [obs]
+# trace_dir = ".mathieu/traces"
+# [artifacts]
+# dir = ".mathieu/artifacts"

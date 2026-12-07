@@ -1,0 +1,36 @@
+# ── Python ────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.eggs/
+
+# ── 工具缓存 ──────────────────────────────────────────────
+.pytest_cache/
+.ruff_cache/
+.pyright/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# ── 密钥与环境（绝不入库）────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Agent 运行产物 ────────────────────────────────────────
+# artifact / trace 属于会话数据，不属于仓库
+.mathieu/
+artifacts/
+traces/
+*.jsonl
+
+# ── 编辑器与系统 ──────────────────────────────────────────
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

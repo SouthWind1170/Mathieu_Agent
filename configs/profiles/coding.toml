@@ -1,0 +1,13 @@
+# profile：编程助手。
+# 只写与 default.toml 的差异项；合并语义（深度合并 vs 整体替换）在 W5 定稿。
+
+[agent]
+name = "coding"
+max_steps = 30          # 改代码通常比问答多几步
+
+[tools]
+enabled = ["read_file", "list_dir", "write_file", "run_command"]
+
+[tools.run_command]
+risk = "exec"
+approval = "ask"

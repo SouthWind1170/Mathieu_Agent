@@ -1,0 +1,108 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mathieu-agent"
+version = "0.1.0.dev0"
+description = "可扩展的通用 Agent 框架：核心极简，模型 / 工具 / 通道 / 记忆 / 策略全部可插拔"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.7"]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.5",
+    "pyright>=1.1.370",
+    "import-linter>=2.0",
+    "pre-commit>=3.7",
+]
+
+[project.scripts]
+ma = "mathieu_agent.interfaces.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mathieu_agent"]
+
+# ─────────────────────────────────────────────────────────────
+# 代码风格
+# ─────────────────────────────────────────────────────────────
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "ASYNC"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["mathieu_agent"]
+
+# ─────────────────────────────────────────────────────────────
+# 测试：e2e 一律用 fake provider，CI 不允许出网
+# ─────────────────────────────────────────────────────────────
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-q --strict-markers"
+
+# ─────────────────────────────────────────────────────────────
+# 类型检查
+# ─────────────────────────────────────────────────────────────
+[tool.pyright]
+include = ["src"]
+typeCheckingMode = "standard"
+pythonVersion = "3.12"
+reportMissingTypeStubs = false
+
+# ─────────────────────────────────────────────────────────────
+# 架构约束 —— ADR 0002 的物理保障，CI 强制
+#
+# 真实形状是 DAG，不是栈：app 是唯一的装配根，必须能看见所有实现；
+# 实现层（providers/tools/runtime/memory/obs/registry）只向下依赖 contracts。
+# 因此这里用三条契约表达，而不是一条 layers（单条 layers 会误判 app→providers）。
+# ─────────────────────────────────────────────────────────────
+[tool.importlinter]
+root_packages = ["mathieu_agent"]
+include_external_packages = false
+
+[[tool.importlinter.contracts]]
+name = "分层：interfaces → app → core → contracts"
+type = "layers"
+layers = [
+    "mathieu_agent.interfaces",
+    "mathieu_agent.app",
+    "mathieu_agent.core",
+    "mathieu_agent.contracts",
+]
+
+[[tool.importlinter.contracts]]
+name = "实现层互相独立（兄弟模块不得互相 import）"
+type = "independence"
+modules = [
+    "mathieu_agent.providers",
+    "mathieu_agent.tools",
+    "mathieu_agent.runtime",
+    "mathieu_agent.memory",
+    "mathieu_agent.obs",
+    "mathieu_agent.registry",
+]
+
+[[tool.importlinter.contracts]]
+name = "实现层只依赖 contracts，不得反向依赖 core / app / interfaces"
+type = "forbidden"
+source_modules = [
+    "mathieu_agent.providers",
+    "mathieu_agent.tools",
+    "mathieu_agent.runtime",
+    "mathieu_agent.memory",
+    "mathieu_agent.obs",
+    "mathieu_agent.registry",
+]
+forbidden_modules = [
+    "mathieu_agent.core",
+    "mathieu_agent.app",
+    "mathieu_agent.interfaces",
+]
